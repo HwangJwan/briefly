@@ -1,0 +1,18 @@
+# env & secrets
+.env
+*.env.local
+
+# java / gradle
+backend/build/
+backend/.gradle/
+
+# node
+frontend/node_modules/
+frontend/dist/
+
+# ide
+.idea/
+.vscode/
+
+# os
+.DS_Store
