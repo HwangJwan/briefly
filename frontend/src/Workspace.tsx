@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type DragEvent } from "react";
 import { invite, logout, type Me } from "./api/auth";
 import { listDocuments, uploadDocument, type Document } from "./api/documents";
 import { Logo, LogoMark } from "./components/Logo";
-import { formatDate, formatSize, STATUS_LABEL } from "./format";
+import { formatDate, formatSize, INVITABLE_ROLES, ROLE_LABEL, STATUS_LABEL } from "./format";
 
 const canUpload = (role: Me["role"]) => role !== "GUEST";
 const canInvite = (role: Me["role"]) => role === "OWNER" || role === "ADMIN";
@@ -48,7 +48,7 @@ export default function Workspace({ me, onLoggedOut }: { me: Me; onLoggedOut: ()
           <div className="actions">
             <span className="identity">
               {me.email}
-              <span className="badge">{me.role}</span>
+              <span className="badge">{ROLE_LABEL[me.role]}</span>
             </span>
             {canInvite(me.role) && (
               <button className="btn ghost" onClick={() => setInvitePanelOpen((open) => !open)}>
@@ -161,9 +161,11 @@ function InvitePanel({ onError }: { onError: (message: string | null) => void })
         <label className="field">
           <span>역할</span>
           <select value={role} onChange={(e) => setRole(e.target.value as Me["role"])}>
-            <option value="MEMBER">MEMBER</option>
-            <option value="ADMIN">ADMIN</option>
-            <option value="GUEST">GUEST</option>
+            {INVITABLE_ROLES.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
           </select>
         </label>
         <button className="btn" disabled={busy} onClick={() => void send()}>

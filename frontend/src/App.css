@@ -11,7 +11,7 @@
   font-size: 17px;
   font-weight: 650;
   letter-spacing: -0.2px;
-  color: var(--ink);
+  color: var(--blue-900);
 }
 
 .btn {
@@ -26,7 +26,10 @@
   color: #fff;
   font-size: 14px;
   font-weight: 550;
-  transition: background 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .btn:hover:not(:disabled) {
@@ -44,13 +47,13 @@
 
 .btn.ghost {
   background: var(--surface);
-  border-color: var(--line);
-  color: var(--ink-2);
+  border-color: var(--blue-100);
+  color: var(--blue);
 }
 
 .btn.ghost:hover:not(:disabled) {
-  background: var(--canvas);
-  color: var(--ink);
+  background: var(--blue-pale);
+  border-color: var(--blue-200);
 }
 
 .btn.link {
@@ -58,7 +61,7 @@
   background: none;
   border: 0;
   color: var(--blue);
-  font-weight: 500;
+  font-weight: 550;
 }
 
 .btn.link:hover {
@@ -86,6 +89,10 @@
   font-size: 15px;
 }
 
+.field input::placeholder {
+  color: var(--ink-3);
+}
+
 .field input:focus,
 .field select:focus {
   outline: none;
@@ -95,6 +102,7 @@
 
 .alert {
   padding: 10px 12px;
+  border: 1px solid #fbd5d1;
   border-radius: 8px;
   background: var(--danger-pale);
   color: var(--danger);
@@ -115,27 +123,37 @@
   place-items: center;
   min-height: 100svh;
   padding: 24px;
+  background:
+    radial-gradient(1100px 520px at 50% -10%, var(--blue-pale) 0%, transparent 70%),
+    linear-gradient(180deg, var(--blue-tint) 0%, var(--canvas) 100%);
 }
 
 .auth-card {
   width: 100%;
   max-width: 380px;
   padding: 36px 32px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--blue-100);
   border-radius: 14px;
   background: var(--surface);
   box-shadow: var(--shadow-md);
 }
 
 .auth-mark {
-  color: var(--blue);
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--blue);
+  color: #fff;
 }
 
 .auth h1 {
-  margin: 16px 0 4px;
+  margin: 20px 0 4px;
   font-size: 24px;
   font-weight: 650;
   letter-spacing: -0.4px;
+  color: var(--blue-900);
 }
 
 .auth .tagline {
@@ -156,7 +174,7 @@
   border-top: 1px solid var(--line);
   text-align: center;
   font-size: 13px;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 /* --- 워크스페이스 --- */
@@ -165,8 +183,8 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  border-bottom: 1px solid var(--blue-100);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
   backdrop-filter: blur(8px);
 }
 
@@ -194,19 +212,19 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-right: 4px;
+  margin-right: 6px;
   font-size: 13px;
   color: var(--ink-2);
 }
 
 .badge {
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: 999px;
   background: var(--blue-pale);
+  border: 1px solid var(--blue-100);
   color: var(--blue);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.2px;
 }
 
 .page {
@@ -225,6 +243,7 @@
   font-size: 20px;
   font-weight: 650;
   letter-spacing: -0.3px;
+  color: var(--blue-900);
 }
 
 .count {
@@ -236,17 +255,21 @@
 
 .invite {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   align-items: flex-end;
   margin-bottom: 20px;
   padding: 16px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--blue-100);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--blue-tint);
 }
 
 .invite .field {
   flex: 1;
+}
+
+.invite .field:last-of-type {
+  flex: 1.3;
 }
 
 .token {
@@ -255,6 +278,7 @@
   gap: 12px;
   margin-bottom: 20px;
   padding: 12px 14px;
+  border: 1px solid var(--blue-100);
   border-radius: var(--radius);
   background: var(--blue-pale);
 }
@@ -268,7 +292,7 @@
   display: block;
   margin-bottom: 4px;
   font-size: 12px;
-  color: var(--ink-2);
+  color: var(--blue-900);
 }
 
 .token code {
@@ -281,10 +305,10 @@
 .dropzone {
   display: block;
   margin-bottom: 24px;
-  padding: 28px;
-  border: 1.5px dashed var(--line);
+  padding: 30px;
+  border: 1.5px dashed var(--blue-200);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: linear-gradient(180deg, var(--blue-tint) 0%, var(--surface) 100%);
   text-align: center;
   cursor: pointer;
   transition:
@@ -309,19 +333,19 @@
 
 .dropzone strong {
   display: block;
+  margin-top: 6px;
   font-size: 14px;
   font-weight: 550;
-  color: var(--ink);
+  color: var(--blue-900);
 }
 
-.dropzone span {
+.dropzone span:last-child {
   font-size: 12px;
   color: var(--ink-3);
 }
 
 .dropzone .mark {
   color: var(--blue);
-  opacity: 0.5;
 }
 
 /* 문서 목록 */
@@ -342,6 +366,11 @@
   align-items: center;
   gap: 14px;
   padding: 14px 16px;
+  transition: background 0.12s;
+}
+
+.documents li:hover {
+  background: var(--blue-tint);
 }
 
 .documents li + li {
@@ -352,10 +381,11 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 8px;
   background: var(--blue-pale);
+  border: 1px solid var(--blue-100);
   color: var(--blue);
 }
 
@@ -382,6 +412,7 @@
   flex-shrink: 0;
   padding: 3px 10px;
   border-radius: 999px;
+  border: 1px solid var(--line);
   background: var(--canvas);
   color: var(--ink-2);
   font-size: 11px;
@@ -389,30 +420,32 @@
 }
 
 .status.uploaded {
-  background: var(--success-pale);
-  color: var(--success);
+  background: var(--blue-pale);
+  border-color: var(--blue-100);
+  color: var(--blue);
 }
 
 .status.failed {
   background: var(--danger-pale);
+  border-color: #fbd5d1;
   color: var(--danger);
 }
 
 .empty {
   padding: 56px 24px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--blue-100);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: linear-gradient(180deg, var(--blue-tint) 0%, var(--surface) 100%);
   text-align: center;
 }
 
 .empty .mark {
-  color: var(--ink-3);
-  opacity: 0.4;
+  color: var(--blue);
+  opacity: 0.35;
 }
 
 .empty p {
   margin-top: 12px;
-  color: var(--ink-3);
+  color: var(--ink-2);
   font-size: 14px;
 }
