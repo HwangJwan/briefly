@@ -44,7 +44,7 @@ export default function Workspace({ me, onLoggedOut }: { me: Me; onLoggedOut: ()
     <>
       <header className="topbar">
         <div className="topbar-inner">
-          <Logo />
+          <Logo size={26} />
           <div className="actions">
             <span className="identity">
               {me.email}

@@ -3,14 +3,14 @@
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   color: var(--blue);
 }
 
 .logo-word {
-  font-size: 17px;
-  font-weight: 650;
-  letter-spacing: -0.2px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
   color: var(--blue-900);
 }
 
@@ -204,7 +204,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 60px;
+  height: 66px;
 }
 
 .topbar .logo,
@@ -258,27 +258,29 @@
  * 밴드는 화면 폭 전체라 카드 좌우로 네이비가 흘러내려 보인다.
  */
 .hero {
-  padding: 26px 0 34px;
+  padding: 22px 0 40px;
   background: linear-gradient(180deg, var(--steel-950) 0%, var(--steel-900) 100%);
 }
 
 .hero h1 {
-  font-size: 22px;
-  font-weight: 650;
-  letter-spacing: -0.3px;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.7px;
   color: #fff;
 }
 
 .hero p {
-  margin-top: 6px;
-  font-size: 13px;
+  margin-top: 8px;
+  font-size: 14px;
   color: var(--steel-300);
 }
 
 .count {
-  margin-left: 6px;
-  font-size: 14px;
+  margin-left: 8px;
+  font-size: 17px;
   font-weight: 500;
+  letter-spacing: -0.2px;
   color: var(--steel-300);
 }
 
