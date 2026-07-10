@@ -188,7 +188,7 @@
 .topbar {
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: 1;
   background: var(--steel-950);
 }
 
@@ -252,9 +252,13 @@
   font-weight: 600;
 }
 
-/* 네이비 밴드 — 본문 카드가 이 위로 겹쳐 올라온다. */
+/*
+ * 네이비 밴드. 본문을 음수 마진으로 겹쳐 올리는 패턴은 쓰지 않는다 —
+ * 겹치는 첫 요소가 역할·상태에 따라 바뀌고(드롭존/초대 패널/목록),
+ * 밴드는 화면 폭 전체라 카드 좌우로 네이비가 흘러내려 보인다.
+ */
 .hero {
-  padding: 26px 0 84px;
+  padding: 26px 0 34px;
   background: linear-gradient(180deg, var(--steel-950) 0%, var(--steel-900) 100%);
 }
 
@@ -279,9 +283,7 @@
 }
 
 .page {
-  position: relative;
-  z-index: 1;
-  margin-top: -56px;
+  padding-top: 28px;
   padding-bottom: 72px;
 }
 
@@ -296,7 +298,6 @@
   border: 1px solid var(--steel-200);
   border-radius: var(--radius);
   background: var(--steel-50);
-  box-shadow: var(--shadow-card);
 }
 
 .invite .field {
@@ -344,7 +345,6 @@
   border: 2px dashed var(--steel-300);
   border-radius: var(--radius);
   background: var(--steel-100);
-  box-shadow: var(--shadow-card);
   text-align: center;
   cursor: pointer;
   transition:
@@ -475,7 +475,6 @@
   border: 1px solid var(--steel-200);
   border-radius: var(--radius);
   background: var(--steel-50);
-  box-shadow: var(--shadow-card);
   text-align: center;
 }
 
