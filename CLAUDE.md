@@ -14,9 +14,20 @@
 
 ## 현재 단계
 
-2단계 진행중. **인증 · 팀 초대 · 문서 업로드 완료**, 테스트 31개 통과 → 다음 **멀티테넌시 필터**(`documents`가 생겼으니 이제 검증 가능).
+**2단계(핵심 CRUD) 완료** — 인증 · 팀 초대 · 문서 업로드 · 멀티테넌시 필터 · 프론트 연동. 테스트 36개 통과.
+→ 다음 **3단계: AI 파이프라인** (Spring AI **2.0.x**, 파싱·청킹·임베딩, RAG).
 
 테스트는 `./gradlew test`. **로컬 Postgres·Redis·MinIO가 떠 있어야 돈다** (`infra/docker-compose.yml`).
+
+### 프론트 (`frontend/src`)
+
+`api/client.ts`가 전부다 — AT는 **메모리 변수에만** 두고(localStorage 금지), 401이면 재발급 후 한 번 재시도, 재발급은 단일화.
+
+- **`/api/auth/*` 는 401 재시도 대상에서 뺀다.** 로그인 실패도 401이라 RT가 쓸데없이 회전한다.
+- CSRF는 `GET /api/auth/csrf` 응답의 `{headerName, token}`을 그대로 헤더에 싣는다. `document.cookie`를 읽지 말 것 — 쿠키엔 원본, 헤더엔 XOR 마스킹 값이다.
+- **스토리지 PUT은 생 `fetch`.** `apiFetch`를 쓰면 `Authorization` 헤더가 붙어 SigV4 서명이 깨진다.
+
+**"빌드 통과"는 내 코드가 실행된다는 뜻이 아니다.** 진입점에서 도달 불가능한 모듈은 조용히 버려지고 `build`·`lint` 둘 다 통과한다. `grep -a "<문자열>" dist/assets/*.js` 로 산출물을 직접 확인한다.
 
 ### 문서 업로드
 
