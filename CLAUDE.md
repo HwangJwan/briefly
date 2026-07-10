@@ -14,9 +14,19 @@
 
 ## 현재 단계
 
-2단계 진행중. **인증 + 팀 초대 완료**, 테스트 24개 통과 → 다음 **문서 업로드(Presigned) + Flyway V3**.
+2단계 진행중. **인증 · 팀 초대 · 문서 업로드 완료**, 테스트 31개 통과 → 다음 **멀티테넌시 필터**(`documents`가 생겼으니 이제 검증 가능).
 
-테스트는 `./gradlew test`. **로컬 Postgres·Redis가 떠 있어야 돈다** (`infra/docker-compose.yml`).
+테스트는 `./gradlew test`. **로컬 Postgres·Redis·MinIO가 떠 있어야 돈다** (`infra/docker-compose.yml`).
+
+### 문서 업로드
+
+`POST /api/documents` → presigned PUT URL(`PENDING`) → 클라이언트가 MinIO에 직접 업로드 → `POST /api/documents/{id}/complete` → HeadObject 검증 → `UPLOADED`/`FAILED`.
+
+**presigned PUT은 파일 크기를 강제하지 못한다.** SigV4가 `Content-Length`를 서명에 넣지 않아, "10바이트" 선언 후 21MB를 올려도 PUT은 200이다. 그래서 `complete`의 HeadObject가 **유일한 실제 검증 지점**이고, 초과 시 오브젝트를 지우고 `FAILED`로 만든다. 발급 시 선언값 검사는 빠른 거부용일 뿐 신뢰하지 않는다.
+
+**`complete`는 실패해도 예외를 던지지 않는다.** 던지면 트랜잭션이 롤백되어 `FAILED` 기록이 사라진다. 서비스는 `Document`를 반환하고, 커밋 후 컨트롤러가 상태를 보고 422를 만든다. 이 구조를 되돌리지 말 것.
+
+`DocumentRepository`는 `findByIdAndTeamId`만 노출한다 — `findById`는 테넌트 경계를 넘는다. 남의 팀 문서는 403이 아니라 **404**.
 
 ### 팀 초대
 
@@ -102,4 +112,10 @@ gradle 루트가 `backend/briefly/`로 한 단계 들어가 있다 (동작엔 �
 ## Boot 4 함정 (겪은 것)
 
 - `@AutoConfigureMockMvc` → `org.springframework.boot.webmvc.test.autoconfigure` (Boot 3 경로 없음). 클래스 위치는 추측 말고 `unzip -l <jar> | grep <클래스>` 로 찾는다.
+- Framework 7이 상태코드 상수를 RFC 9110 이름으로 바꿨다: `UNPROCESSABLE_ENTITY`→`UNPROCESSABLE_CONTENT`, `PAYLOAD_TOO_LARGE`→`CONTENT_TOO_LARGE` (테스트 매처도 동일).
+- deprecated 경고는 `-Xlint:deprecation` 없이는 위치를 안 알려준다.
+
+## 테스트에서 초록불을 의심하는 법 (두 번 데였다)
+
 - 거부(4xx) 테스트는 **틀린 이유로도 통과**한다. 짝이 되는 허용 테스트를 함께 둔다 (`membersCannotInvite` 403 ↔ `adminsCanInvite` 201).
+- **"같은 응답이 두 번 나온다"는 부수효과의 증거가 아니다.** 부수효과는 그 대상에게 직접 물어야 한다 (`StorageService.head()`로 삭제 확인).

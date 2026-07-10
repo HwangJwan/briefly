@@ -26,3 +26,12 @@ briefly:
     refresh-token-ttl: 14d
     invitation-ttl: 7d
     cookie-secure: false
+  storage:
+    # MinIO(개발) / S3(운영) — S3 호환이라 엔드포인트만 바뀐다
+    endpoint: http://localhost:9000
+    region: us-east-1
+    bucket: briefly-docs
+    access-key: ${MINIO_ACCESS_KEY:minioadmin}
+    secret-key: ${MINIO_SECRET_KEY:minioadmin}
+    presign-ttl: 15m
+    max-file-size: 20MB
