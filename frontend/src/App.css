@@ -181,30 +181,35 @@
 /* --- 워크스페이스 --- */
 
 /*
- * 상단바(sticky) + hero 를 같은 네이비로 이어 붙여 하나의 밴드처럼 보이게 한다.
- * sticky 를 hero 안에 넣으면 containing block 을 벗어나는 순간 함께 사라지므로
- * 반드시 형제로 둔다.
+ * 네이비 밴드는 한 줄이다 — 로고(좌) · 페이지 제목(중앙) · 계정/액션(우).
+ * 제목을 진짜 가운데 두려면 좌우 요소 너비가 달라도 무관해야 하므로
+ * flex space-between 이 아니라 grid 1fr auto 1fr 로 잡는다.
  */
 .topbar {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--steel-950);
+  background: linear-gradient(180deg, var(--steel-950) 0%, var(--steel-900) 100%);
 }
 
-.topbar-inner,
-.hero-inner,
+/* 밴드는 화면 폭을 다 쓴다. 본문만 컬럼 폭을 유지한다. */
+.topbar-inner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+  height: 80px;
+  padding: 0 28px;
+}
+
+.topbar .logo {
+  justify-self: start;
+}
+
 .page {
   max-width: 840px;
   margin: 0 auto;
   padding: 0 24px;
-}
-
-.topbar-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 66px;
 }
 
 .topbar .logo,
@@ -219,6 +224,7 @@
 .topbar .actions {
   display: flex;
   align-items: center;
+  justify-self: end;
   gap: 8px;
 }
 
@@ -252,40 +258,56 @@
   font-weight: 600;
 }
 
-/*
- * 네이비 밴드. 본문을 음수 마진으로 겹쳐 올리는 패턴은 쓰지 않는다 —
- * 겹치는 첫 요소가 역할·상태에 따라 바뀌고(드롭존/초대 패널/목록),
- * 밴드는 화면 폭 전체라 카드 좌우로 네이비가 흘러내려 보인다.
- */
-.hero {
-  padding: 22px 0 40px;
-  background: linear-gradient(180deg, var(--steel-950) 0%, var(--steel-900) 100%);
+/* 밴드 중앙의 페이지 제목 */
+.page-title {
+  min-width: 0;
+  text-align: center;
 }
 
-.hero h1 {
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.7px;
+.page-title h1 {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.3px;
   color: #fff;
+  white-space: nowrap;
 }
 
-.hero p {
-  margin-top: 8px;
-  font-size: 14px;
+.page-title p {
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 12.5px;
   color: var(--steel-300);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .count {
-  margin-left: 8px;
-  font-size: 17px;
+  margin-left: 6px;
   font-weight: 500;
-  letter-spacing: -0.2px;
   color: var(--steel-300);
 }
 
+/* 좁은 화면에서는 가운데 제목이 좌우와 부딪힌다. 덜 중요한 것부터 접는다. */
+@media (max-width: 900px) {
+  .page-title p {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .identity {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .page-title {
+    display: none;
+  }
+}
+
 .page {
-  padding-top: 28px;
+  padding-top: 32px;
   padding-bottom: 72px;
 }
 

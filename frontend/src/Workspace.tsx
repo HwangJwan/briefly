@@ -45,6 +45,14 @@ export default function Workspace({ me, onLoggedOut }: { me: Me; onLoggedOut: ()
       <header className="topbar">
         <div className="topbar-inner">
           <Logo size={26} />
+
+          <div className="page-title">
+            <h1>
+              문서 <span className="count">{documents.length}건</span>
+            </h1>
+            <p>팀이 올린 문서를 한곳에서 봅니다.</p>
+          </div>
+
           <div className="actions">
             <span className="identity">
               {me.email}
@@ -61,15 +69,6 @@ export default function Workspace({ me, onLoggedOut }: { me: Me; onLoggedOut: ()
           </div>
         </div>
       </header>
-
-      <section className="hero">
-        <div className="hero-inner">
-          <h1>
-            문서 <span className="count">{documents.length}건</span>
-          </h1>
-          <p>팀이 올린 문서를 한곳에서 봅니다.</p>
-        </div>
-      </section>
 
       <main className="page">
         {invitePanelOpen && <InvitePanel onError={setError} />}
