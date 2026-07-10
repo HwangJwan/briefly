@@ -1,15 +1,32 @@
 package com.briefly.document;
 
 import com.briefly.team.Team;
+import com.briefly.tenant.CurrentTeamIdResolver;
 import com.briefly.user.User;
 import jakarta.persistence.*;
-import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.*;
 
 import java.time.LocalDateTime;
 
+/**
+ * 테넌트 격리 2차 방어선. 1차는 리포지토리의 명시적 {@code team_id} 조건이다.
+ *
+ * <p>{@code autoEnabled}가 없으면 세션마다 {@code enableFilter}를 불러야 하고, 잊으면
+ * 예외도 없이 필터가 없는 채로 돈다. {@code applyToLoadByKey}가 없으면 {@code findById}가
+ * 필터를 건너뛴다.
+ */
+@FilterDef(
+        name = Document.TEAM_FILTER,
+        autoEnabled = true,
+        applyToLoadByKey = true,
+        parameters = @ParamDef(name = "teamId", type = Long.class, resolver = CurrentTeamIdResolver.class)
+)
+@Filter(name = Document.TEAM_FILTER, condition = "team_id = :teamId")
 @Entity
 @Table(name = "documents")
 public class Document {
+
+    public static final String TEAM_FILTER = "teamFilter";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

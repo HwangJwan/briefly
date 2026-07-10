@@ -71,6 +71,16 @@
 
 3단계에서 추가. Spring AI **1.1.x는 Boot 3.5 전용**이라 이 프로젝트에서 동작하지 않는다. 검색으로 나오는 예제 대부분이 1.x 기준이니 버전부터 확인할 것.
 
+## 멀티테넌시 필터 (구현됨)
+
+`Document`에 `@FilterDef(autoEnabled = true, applyToLoadByKey = true)` + `@ParamDef(resolver = CurrentTeamIdResolver.class)`.
+
+**두 옵션 중 하나라도 빼면 조용히 뚫린다** (변이 테스트로 확인): `applyToLoadByKey`를 끄면 `findById`가 남의 팀 문서를 반환하고, `autoEnabled`를 끄면 `findAll`까지 전부 유출된다. 새 테넌트 엔티티를 추가할 때 이 두 옵션을 반드시 같이 붙인다.
+
+`CurrentTeamIdResolver`는 Hibernate가 직접 인스턴스화하므로 **Spring 주입을 못 받는다** — `SecurityContextHolder`에서 읽는다. 인증이 없으면 `-1`(fail-closed). 리졸버는 세션 오픈이 아니라 **쿼리 시점**에 호출된다.
+
+`@TenantId`는 기각했다 — `team_id`가 이미 `@ManyToOne Team` 연관이라 컬럼을 두 번 매핑해야 한다.
+
 ## 절대 어기면 안 되는 것 — 테넌트 격리
 
 모든 테넌트 테이블에 `team_id`를 직접 둔다. 특히 `document_chunks`에 `team_id`가 없으면 pgvector 유사도 검색이 **타 팀 문서를 긁는다.** 이 프로젝트 최대 유출 지점이다.
@@ -115,7 +125,8 @@ gradle 루트가 `backend/briefly/`로 한 단계 들어가 있다 (동작엔 �
 - Framework 7이 상태코드 상수를 RFC 9110 이름으로 바꿨다: `UNPROCESSABLE_ENTITY`→`UNPROCESSABLE_CONTENT`, `PAYLOAD_TOO_LARGE`→`CONTENT_TOO_LARGE` (테스트 매처도 동일).
 - deprecated 경고는 `-Xlint:deprecation` 없이는 위치를 안 알려준다.
 
-## 테스트에서 초록불을 의심하는 법 (두 번 데였다)
+## 테스트에서 초록불을 의심하는 법
 
 - 거부(4xx) 테스트는 **틀린 이유로도 통과**한다. 짝이 되는 허용 테스트를 함께 둔다 (`membersCannotInvite` 403 ↔ `adminsCanInvite` 201).
 - **"같은 응답이 두 번 나온다"는 부수효과의 증거가 아니다.** 부수효과는 그 대상에게 직접 물어야 한다 (`StorageService.head()`로 삭제 확인).
+- **보안 장치는 꺼봐야 켜진 걸 안다.** 통과하는 테스트만으로는 필터가 걸린 건지 조용히 꺼진 건지 구분되지 않는다. 옵션을 하나씩 빼서 빨간불이 뜨는지 확인한다.
