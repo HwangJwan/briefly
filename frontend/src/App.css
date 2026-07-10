@@ -124,18 +124,19 @@
   min-height: 100svh;
   padding: 24px;
   background:
-    radial-gradient(1100px 520px at 50% -10%, var(--blue-pale) 0%, transparent 70%),
-    linear-gradient(180deg, var(--blue-tint) 0%, var(--canvas) 100%);
+    radial-gradient(900px 480px at 50% 0%, var(--steel-800) 0%, transparent 65%),
+    linear-gradient(165deg, var(--steel-900) 0%, var(--steel-950) 100%);
 }
 
 .auth-card {
   width: 100%;
   max-width: 380px;
   padding: 36px 32px;
-  border: 1px solid var(--blue-100);
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--surface);
-  box-shadow: var(--shadow-md);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 8%) inset,
+    0 24px 60px -24px rgb(6 20 38 / 65%);
 }
 
 .auth-mark {
@@ -259,9 +260,9 @@
   align-items: flex-end;
   margin-bottom: 20px;
   padding: 16px;
-  border: 1px solid var(--blue-100);
+  border: 1px solid var(--steel-200);
   border-radius: var(--radius);
-  background: var(--blue-tint);
+  background: var(--steel-50);
 }
 
 .invite .field {
@@ -278,7 +279,7 @@
   gap: 12px;
   margin-bottom: 20px;
   padding: 12px 14px;
-  border: 1px solid var(--blue-100);
+  border: 1px solid var(--blue-200);
   border-radius: var(--radius);
   background: var(--blue-pale);
 }
@@ -306,9 +307,9 @@
   display: block;
   margin-bottom: 24px;
   padding: 30px;
-  border: 1.5px dashed var(--blue-200);
+  border: 2px dashed var(--steel-300);
   border-radius: var(--radius);
-  background: linear-gradient(180deg, var(--blue-tint) 0%, var(--surface) 100%);
+  background: var(--steel-100);
   text-align: center;
   cursor: pointer;
   transition:
@@ -319,7 +320,8 @@
 .dropzone:hover,
 .dropzone.over {
   border-color: var(--blue);
-  background: var(--blue-pale);
+  border-style: solid;
+  background: var(--steel-200);
 }
 
 .dropzone.busy {
@@ -335,17 +337,19 @@
   display: block;
   margin-top: 6px;
   font-size: 14px;
-  font-weight: 550;
-  color: var(--blue-900);
+  font-weight: 600;
+  color: var(--steel-900);
 }
 
+/* steel-500 은 steel-100 배경에서 3.4:1 로 AA 미달이라 한 단계 어둡게 쓴다. */
 .dropzone span:last-child {
   font-size: 12px;
-  color: var(--ink-3);
+  color: var(--steel-600);
 }
 
+/* 장식용 마크는 대비 기준 대상이 아니다. */
 .dropzone .mark {
-  color: var(--blue);
+  color: var(--steel-500);
 }
 
 /* 문서 목록 */
@@ -370,7 +374,7 @@
 }
 
 .documents li:hover {
-  background: var(--blue-tint);
+  background: var(--steel-50);
 }
 
 .documents li + li {
@@ -433,19 +437,18 @@
 
 .empty {
   padding: 56px 24px;
-  border: 1px solid var(--blue-100);
+  border: 1px solid var(--steel-200);
   border-radius: var(--radius);
-  background: linear-gradient(180deg, var(--blue-tint) 0%, var(--surface) 100%);
+  background: var(--steel-50);
   text-align: center;
 }
 
 .empty .mark {
-  color: var(--blue);
-  opacity: 0.35;
+  color: var(--steel-300);
 }
 
 .empty p {
   margin-top: 12px;
-  color: var(--ink-2);
+  color: var(--steel-600);
   font-size: 14px;
 }
