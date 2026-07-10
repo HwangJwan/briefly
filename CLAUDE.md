@@ -1,0 +1,105 @@
+# Briefly
+
+스타트업/소규모 팀용 AI 업무 문서 분석 워크스페이스. 문서를 업로드하면 요약·액션아이템을 추출하고, RAG로 문서에 질문할 수 있다. 팀=테넌트인 멀티테넌시 B2B 포트폴리오 프로젝트.
+
+## 상세 문서 (Obsidian 볼트)
+
+코드에 없는 설계 맥락은 전부 여기 있다. **작업 시작 전에 읽을 것.** (저장소 밖이라 읽기 권한을 한 번 승인해야 할 수 있다.)
+
+- `/Users/hwangjuwan/Documents/obsidian_vault/DevWiki/Projects/Briefly/Briefly 개발 진척도.md` — 현재 단계, 다음 작업, 결정 기록. **가장 먼저 읽는다.**
+- `/Users/hwangjuwan/Documents/obsidian_vault/DevWiki/Projects/Briefly/Briefly 설계 문서.md` — 전체 설계 원본
+- `/Users/hwangjuwan/Documents/obsidian_vault/DevWiki/Projects/Briefly/Briefly 프로젝트 개요.md` — 요약본
+
+작업이 끝나면 진척도 노트를 갱신한다.
+
+## 현재 단계
+
+2단계 진행중. **인증 + 팀 초대 완료**, 테스트 24개 통과 → 다음 **문서 업로드(Presigned) + Flyway V3**.
+
+테스트는 `./gradlew test`. **로컬 Postgres·Redis가 떠 있어야 돈다** (`infra/docker-compose.yml`).
+
+### 팀 초대
+
+`POST /api/teams/invitations`(OWNER·ADMIN) → Redis `invite:{token}` Hash에 `{teamId, email, role}` 7일 TTL → `POST /api/auth/signup/invite`로 가입 시 소비.
+
+**초대 토큰이 이메일·팀·role을 전부 결정한다.** 가입자가 고르는 건 비밀번호뿐이고, 본문에 `email`/`role`을 끼워 넣어도 무시된다. 초대할 팀은 초대자의 JWT `teamId` 클레임에서 온다 — 본문으로 받으면 남의 팀에 사람을 밀어넣을 수 있다.
+
+**유저 1명 = 팀 1개.** `users.team_id`가 `NOT NULL`이라 이미 가입한 사람은 초대받아도 팀을 못 옮긴다(409). 다중 팀 소속이 필요해지면 `user_teams` 조인 테이블로 가야 한다.
+
+### 인증
+
+- AT: JS 메모리 + `Authorization: Bearer`, 30분. RT: `httpOnly` 쿠키(`Path=/api/auth`, `SameSite=Lax`), 14일.
+- RT는 JWT로 발급하고 `did`(deviceId)·`jti`를 클레임에 담는다. Redis `rt:{userId}:{deviceId}` → 현재 유효한 `jti` 하나. 회전 시 덮어쓰므로 **옛 jti가 다시 오면 탈취 재사용** → 그 디바이스 세션을 통째로 폐기한다.
+- AT/RT는 같은 키로 서명하므로 `typ` 클레임으로 구분한다. `JwtDecoder`가 둘(access용은 빈, refresh용은 `TokenService` 내부) — **refresh 디코더를 빈으로 올리면 리소스 서버가 어느 쪽을 쓸지 몰라 깨진다.**
+- CSRF는 `POST /api/auth/refresh`·`/logout` 두 개에만 건다. 나머지는 Bearer 헤더라 면역.
+
+멀티테넌시 필터는 `documents`가 생긴 뒤에 붙인다 — 지금은 검증할 대상이 없다.
+
+### 예외 상태코드가 401로 덮이는 함정
+
+컨트롤러가 던진 예외는 `/error`로 포워드되고, 그 ERROR 디스패치도 인가 규칙에 걸린다. `dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()`을 규칙 맨 앞에 두지 않으면 409·400이 전부 401로 나간다. 이미 `SecurityConfig`에 반영돼 있으니 **지우지 말 것.**
+
+## 스택 — Boot 3 예제를 그대로 쓰면 안 된다
+
+**Spring Boot 4.1.0** (Framework 7.0 / Security 7.1 / Hibernate ORM 7.4 / Jackson 3 / Flyway 12 / Jakarta EE 11), Java 17, Gradle 9.5.
+
+인터넷 예제 대부분이 Boot 3 기준이라 그대로 복붙하면 깨진다:
+
+- 스타터 이름이 다르다 — `spring-boot-starter-web` → `-webmvc`, `flyway-core` → `spring-boot-starter-flyway`, `spring-boot-starter-test` → 모듈별 `-test`
+- **Jackson 3** — 패키지가 `com.fasterxml.jackson.*` → `tools.jackson.*`
+- Security 7에서 Security 6 시절 API 일부가 제거됨. 컴파일 에러가 곧 신호다.
+
+### JWT — jjwt 금지
+
+`io.jsonwebtoken:jjwt-jackson`은 Jackson 2 databind를 전이 의존으로 끌어와 Jackson 3와 클래스패스에 공존시킨다. **검토 후 기각된 선택지다.**
+
+`spring-boot-starter-oauth2-resource-server`(Nimbus)를 쓴다. `NimbusJwtEncoder`로 발급, `NimbusJwtDecoder`로 검증. 근거는 진척도 노트 §9.
+
+**인증 필터는 내장 `BearerTokenAuthenticationFilter`를 쓴다. 커스텀 JWT 필터를 짜지 않는다** (검토 후 결정). AT를 쿠키로 옮기는 경우에만 재검토. AT 발급·RT 회전·클레임 매핑·테넌트 필터는 여전히 직접 구현한다.
+
+### Spring AI — 2.0.x만 가능
+
+3단계에서 추가. Spring AI **1.1.x는 Boot 3.5 전용**이라 이 프로젝트에서 동작하지 않는다. 검색으로 나오는 예제 대부분이 1.x 기준이니 버전부터 확인할 것.
+
+## 절대 어기면 안 되는 것 — 테넌트 격리
+
+모든 테넌트 테이블에 `team_id`를 직접 둔다. 특히 `document_chunks`에 `team_id`가 없으면 pgvector 유사도 검색이 **타 팀 문서를 긁는다.** 이 프로젝트 최대 유출 지점이다.
+
+벡터 검색은 반드시 `WHERE team_id = ?`로 선(先)필터한다. Spring AI의 `VectorStore` 추상화를 쓸지 직접 쿼리할지는 미정이며, **`team_id` 선필터를 강제할 수 있는 쪽**을 택한다.
+
+## 권한 모델 (결정됨, 재논의 불필요)
+
+고정 role enum(`OWNER`/`ADMIN`/`MEMBER`/`GUEST`) + 문서 단위 ACL(`document_permissions`) 하이브리드.
+
+팀마다 role을 다르게 정의하는 동적 role은 **검토 후 기각**했다. Briefly는 "워크스페이스 관리자/게스트" 구조가 어느 팀이든 동일하기 때문. (이전 프로젝트 PeopleCore는 회사마다 직급 체계가 달라 동적 role이 필수였지만, 이 프로젝트는 다르다.)
+
+- **지금(인증 단계)**: `users.role`에 enum 제약, 팀 생성자 = `OWNER`
+- **나중(문서 업로드 단계)**: `document_permissions` 테이블. `documents`가 없는 지금 만들면 FK도 못 걸고 검증도 불가능하다.
+
+## 실행
+
+```bash
+cd ~/briefly/infra && docker compose up -d   # postgres(+pgvector) · redis · minio
+# 백엔드: IntelliJ에서 BrieflyApplication 실행 → curl localhost:8080/health
+cd ~/briefly/frontend && npm run dev          # http://localhost:5173
+```
+
+gradle 루트가 `backend/briefly/`로 한 단계 들어가 있다 (동작엔 무관).
+
+로컬 접속 정보와 검증 기준은 진척도 노트 §3·§4 참고.
+
+## 검증 장치 (무료로 얻는 것)
+
+- `ddl-auto: validate` — 엔티티와 Flyway 스키마가 어긋나면 **앱 기동 실패**. 매핑 검증이 공짜다.
+- Boot 4는 deprecated API를 제거했으므로 **컴파일이 곧 Boot 3 예제 탐지기**다.
+
+## 미결
+
+- 테스트가 로컬 Postgres·Redis에 의존한다. Testcontainers로 옮기면 CI에서 돌릴 수 있다.
+- Hibernate 7의 `@Filter`/`@FilterDef` 동작 확인 — 멀티테넌시 1차 방어선. 문서 데이터가 생긴 뒤 검증.
+- `backend/briefly/*` 중첩 제거 여부 — 지금이 가장 싸다
+
+## Boot 4 함정 (겪은 것)
+
+- `@AutoConfigureMockMvc` → `org.springframework.boot.webmvc.test.autoconfigure` (Boot 3 경로 없음). 클래스 위치는 추측 말고 `unzip -l <jar> | grep <클래스>` 로 찾는다.
+- 거부(4xx) 테스트는 **틀린 이유로도 통과**한다. 짝이 되는 허용 테스트를 함께 둔다 (`membersCannotInvite` 403 ↔ `adminsCanInvite` 201).

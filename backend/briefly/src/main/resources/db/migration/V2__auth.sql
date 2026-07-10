@@ -1,0 +1,4 @@
+ALTER TABLE users ALTER COLUMN team_id SET NOT NULL;
+
+ALTER TABLE users ADD CONSTRAINT users_role_check
+    CHECK (role IN ('OWNER', 'ADMIN', 'MEMBER', 'GUEST'));

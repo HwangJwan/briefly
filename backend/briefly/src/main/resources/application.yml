@@ -17,3 +17,12 @@ spring:
 
 server:
   port: 8080
+
+briefly:
+  auth:
+    # 운영에서는 반드시 환경변수로 주입한다. HS256이라 32바이트 이상이어야 한다.
+    jwt-secret: ${BRIEFLY_JWT_SECRET:local-dev-secret-do-not-use-in-production}
+    access-token-ttl: 30m
+    refresh-token-ttl: 14d
+    invitation-ttl: 7d
+    cookie-secure: false
