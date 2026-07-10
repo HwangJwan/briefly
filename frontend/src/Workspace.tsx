@@ -62,13 +62,17 @@ export default function Workspace({ me, onLoggedOut }: { me: Me; onLoggedOut: ()
         </div>
       </header>
 
+      <section className="hero">
+        <div className="hero-inner">
+          <h1>
+            문서 <span className="count">{documents.length}건</span>
+          </h1>
+          <p>팀이 올린 문서를 한곳에서 봅니다.</p>
+        </div>
+      </section>
+
       <main className="page">
         {invitePanelOpen && <InvitePanel onError={setError} />}
-
-        <div className="page-head">
-          <h2>문서</h2>
-          <span className="count">{documents.length}건</span>
-        </div>
 
         {canUpload(me.role) && (
           <label

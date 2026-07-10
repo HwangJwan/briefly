@@ -180,16 +180,20 @@
 
 /* --- 워크스페이스 --- */
 
+/*
+ * 상단바(sticky) + hero 를 같은 네이비로 이어 붙여 하나의 밴드처럼 보이게 한다.
+ * sticky 를 hero 안에 넣으면 containing block 을 벗어나는 순간 함께 사라지므로
+ * 반드시 형제로 둔다.
+ */
 .topbar {
   position: sticky;
   top: 0;
-  z-index: 1;
-  border-bottom: 1px solid var(--blue-100);
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
-  backdrop-filter: blur(8px);
+  z-index: 2;
+  background: var(--steel-950);
 }
 
 .topbar-inner,
+.hero-inner,
 .page {
   max-width: 840px;
   margin: 0 auto;
@@ -203,10 +207,30 @@
   height: 60px;
 }
 
+.topbar .logo,
+.topbar .logo-word {
+  color: #fff;
+}
+
+.topbar :focus-visible {
+  outline-color: #fff;
+}
+
 .topbar .actions {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.topbar .btn.ghost {
+  background: rgb(255 255 255 / 8%);
+  border-color: rgb(255 255 255 / 22%);
+  color: var(--blue-pale);
+}
+
+.topbar .btn.ghost:hover:not(:disabled) {
+  background: rgb(255 255 255 / 16%);
+  border-color: rgb(255 255 255 / 38%);
 }
 
 .identity {
@@ -215,41 +239,50 @@
   gap: 8px;
   margin-right: 6px;
   font-size: 13px;
-  color: var(--ink-2);
+  color: var(--steel-200);
 }
 
 .badge {
   padding: 3px 9px;
   border-radius: 999px;
-  background: var(--blue-pale);
-  border: 1px solid var(--blue-100);
-  color: var(--blue);
+  background: rgb(255 255 255 / 12%);
+  border: 1px solid rgb(255 255 255 / 24%);
+  color: #fff;
   font-size: 11px;
   font-weight: 600;
 }
 
-.page {
-  padding-top: 32px;
-  padding-bottom: 64px;
+/* 네이비 밴드 — 본문 카드가 이 위로 겹쳐 올라온다. */
+.hero {
+  padding: 26px 0 84px;
+  background: linear-gradient(180deg, var(--steel-950) 0%, var(--steel-900) 100%);
 }
 
-.page-head {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-bottom: 20px;
-}
-
-.page-head h2 {
-  font-size: 20px;
+.hero h1 {
+  font-size: 22px;
   font-weight: 650;
   letter-spacing: -0.3px;
-  color: var(--blue-900);
+  color: #fff;
+}
+
+.hero p {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--steel-300);
 }
 
 .count {
-  color: var(--ink-3);
+  margin-left: 6px;
   font-size: 14px;
+  font-weight: 500;
+  color: var(--steel-300);
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+  margin-top: -56px;
+  padding-bottom: 72px;
 }
 
 /* 초대 패널 */
@@ -263,6 +296,7 @@
   border: 1px solid var(--steel-200);
   border-radius: var(--radius);
   background: var(--steel-50);
+  box-shadow: var(--shadow-card);
 }
 
 .invite .field {
@@ -310,6 +344,7 @@
   border: 2px dashed var(--steel-300);
   border-radius: var(--radius);
   background: var(--steel-100);
+  box-shadow: var(--shadow-card);
   text-align: center;
   cursor: pointer;
   transition:
@@ -361,7 +396,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 
@@ -440,6 +475,7 @@
   border: 1px solid var(--steel-200);
   border-radius: var(--radius);
   background: var(--steel-50);
+  box-shadow: var(--shadow-card);
   text-align: center;
 }
 
