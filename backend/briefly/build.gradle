@@ -28,6 +28,15 @@ dependencies {
 	implementation 'org.flywaydb:flyway-database-postgresql'
 	implementation platform('software.amazon.awssdk:bom:2.47.4')
 	implementation 'software.amazon.awssdk:s3'
+	implementation platform('org.springframework.ai:spring-ai-bom:2.0.0')
+	implementation 'org.springframework.ai:spring-ai-model'
+	// tika-parsers-standard-package 는 CAD·영상 등 안 쓰는 파서를 전부 끌고 오고,
+	// 그중 tika-parser-cad-module 이 Jackson 2 를 물고 온다 (Boot 4 는 Jackson 3).
+	// 필요한 파서 모듈만 고른다.
+	implementation 'org.apache.tika:tika-core:3.3.1'
+	implementation 'org.apache.tika:tika-parser-pdf-module:3.3.1'
+	implementation 'org.apache.tika:tika-parser-microsoft-module:3.3.1'
+	implementation 'org.apache.tika:tika-parser-text-module:3.3.1'
 	compileOnly 'org.projectlombok:lombok'
 	runtimeOnly 'org.postgresql:postgresql'
 	annotationProcessor 'org.projectlombok:lombok'

@@ -14,8 +14,23 @@
 
 ## 현재 단계
 
-**2단계(핵심 CRUD) 완료** — 인증 · 팀 초대 · 문서 업로드 · 멀티테넌시 필터 · 프론트 연동. 테스트 36개 통과.
-→ 다음 **3단계: AI 파이프라인** (Spring AI **2.0.x**, 파싱·청킹·임베딩, RAG).
+2단계 완료 + **3단계 인덱싱 파이프라인 완료** (파싱·청킹·임베딩, 스텁 임베딩). 테스트 51개 통과.
+→ 다음 **회의록 분석(Claude) · RAG 챗**.
+
+### 인덱싱 파이프라인
+
+`UPLOADED` → (`complete` 커밋 후 이벤트) → `INDEXING` → `INDEXED`/`FAILED`
+
+- **API 키가 없어 `StubEmbeddingModel`을 쓴다.** Spring AI의 `EmbeddingModel`을 구현하므로, OpenAI 스타터를 추가하면 `@ConditionalOnMissingBean`으로 스텁이 물러난다. 파이프라인 코드는 안 바뀐다.
+- **워커 스레드에 SecurityContext를 전파해야 한다.** `@Filter` 파라미터가 `SecurityContextHolder`에서 오므로, 전파하지 않으면 워커가 `teamId=-1`로 자기 문서도 못 본다. `DelegatingSecurityContextAsyncTaskExecutor` — 지우지 말 것.
+- **`@Async`는 `DocumentIndexer`가 아니라 리스너에** 붙인다. 그래야 테스트가 인덱서를 직접 불러 동기 검증한다. 리스너는 **`AFTER_COMMIT`** (커밋 전엔 워커가 `UPLOADED`를 못 본다).
+- **인덱서는 트랜잭션을 셋으로 쪼갠다.** 하나로 묶으면 `INDEXING`이 커밋되지 않고, 임베딩 호출 내내 DB 커넥션을 붙든다. 같은 빈 안 `@Transactional` 자기호출은 프록시를 안 타므로 `TransactionTemplate`을 쓴다.
+- **벡터 검색은 JDBC.** `@Filter`가 네이티브 SQL에 안 닿으므로 `WHERE team_id = ?`를 직접 쓴다. `SET LOCAL hnsw.iterative_scan = strict_order` 없으면 후필터 때문에 결과가 `LIMIT`보다 적게(심하면 0건) 나온다.
+
+### 의존성 주의
+
+- **Tika는 `tika-parsers-standard-package`를 쓰지 않는다.** `tika-parser-cad-module`이 Jackson 2를 끌고 온다. 필요한 파서 모듈만(`pdf`, `microsoft`, `text`).
+- **한국어에서 `\w`/`\W`를 쓰지 말 것.** Java 기본값이 ASCII라 한글이 전부 비단어 문자다. `[^\p{L}\p{N}]+`.
 
 테스트는 `./gradlew test`. **로컬 Postgres·Redis·MinIO가 떠 있어야 돈다** (`infra/docker-compose.yml`).
 

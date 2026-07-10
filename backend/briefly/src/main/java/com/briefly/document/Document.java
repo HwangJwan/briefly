@@ -80,6 +80,14 @@ public class Document {
         this.status = DocumentStatus.UPLOADED;
     }
 
+    public void markIndexing() {
+        this.status = DocumentStatus.INDEXING;
+    }
+
+    public void markIndexed() {
+        this.status = DocumentStatus.INDEXED;
+    }
+
     public void markFailed() {
         this.status = DocumentStatus.FAILED;
     }

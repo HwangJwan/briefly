@@ -6,6 +6,7 @@ import com.briefly.team.TeamRepository;
 import com.briefly.user.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,15 +26,17 @@ public class DocumentService {
     private final UserRepository userRepository;
     private final StorageService storageService;
     private final StorageProperties storageProperties;
+    private final ApplicationEventPublisher events;
 
     public DocumentService(DocumentRepository documentRepository, TeamRepository teamRepository,
                            UserRepository userRepository, StorageService storageService,
-                           StorageProperties storageProperties) {
+                           StorageProperties storageProperties, ApplicationEventPublisher events) {
         this.documentRepository = documentRepository;
         this.teamRepository = teamRepository;
         this.userRepository = userRepository;
         this.storageService = storageService;
         this.storageProperties = storageProperties;
+        this.events = events;
     }
 
     @Transactional
@@ -85,6 +88,8 @@ public class DocumentService {
         }
 
         document.markUploaded(actualSize);
+        // 리스너는 AFTER_COMMIT 에 돌므로, 이 트랜잭션이 롤백되면 인덱싱도 시작되지 않는다.
+        events.publishEvent(new DocumentUploadedEvent(documentId));
         return document;
     }
 

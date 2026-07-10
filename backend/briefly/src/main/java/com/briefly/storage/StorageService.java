@@ -53,6 +53,14 @@ public class StorageService {
         }
     }
 
+    /** 업로드 상한이 20MB라 통째로 읽는다. */
+    public byte[] read(String storageKey) {
+        return s3.getObjectAsBytes(GetObjectRequest.builder()
+                .bucket(properties.bucket())
+                .key(storageKey)
+                .build()).asByteArray();
+    }
+
     public void delete(String storageKey) {
         s3.deleteObject(DeleteObjectRequest.builder()
                 .bucket(properties.bucket())

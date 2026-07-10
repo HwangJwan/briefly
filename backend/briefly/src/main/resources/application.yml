@@ -35,3 +35,8 @@ briefly:
     secret-key: ${MINIO_SECRET_KEY:minioadmin}
     presign-ttl: 15m
     max-file-size: 20MB
+  indexing:
+    # 설계 기준은 500~800 토큰. BPE 토크나이저가 없어 문자 수로 근사한다.
+    chunk-size-chars: 2000
+    overlap-chars: 250
+    top-k: 6
