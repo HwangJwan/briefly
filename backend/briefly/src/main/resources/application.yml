@@ -40,3 +40,6 @@ briefly:
     chunk-size-chars: 2000
     overlap-chars: 250
     top-k: 6
+  analysis:
+    # AI 생성 호출이 실제 비용 중심이라 이 엔드포인트에만 레이트리밋을 건다. 설계 기본값 3~5.
+    rate-limit-per-minute: 5
