@@ -1,5 +1,6 @@
 package com.briefly.document;
 
+import com.briefly.auth.JwtPrincipal;
 import com.briefly.storage.StorageProperties;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -33,7 +34,7 @@ public class DocumentController {
     public UploadResponse createUpload(@AuthenticationPrincipal Jwt jwt,
                                        @Valid @RequestBody UploadRequest request) {
         DocumentService.Upload upload = documentService.createUpload(
-                teamId(jwt), userId(jwt), request.filename(), request.contentType(), request.sizeBytes());
+                JwtPrincipal.teamId(jwt), JwtPrincipal.userId(jwt), request.filename(), request.contentType(), request.sizeBytes());
 
         return new UploadResponse(
                 upload.document().getId(),
@@ -48,7 +49,7 @@ public class DocumentController {
     @PostMapping("/{id}/complete")
     @PreAuthorize("hasAnyRole('OWNER', 'ADMIN', 'MEMBER')")
     public ResponseEntity<DocumentResponse> complete(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
-        Document document = documentService.complete(teamId(jwt), id);
+        Document document = documentService.complete(JwtPrincipal.teamId(jwt), id);
         HttpStatus status = document.getStatus() == DocumentStatus.FAILED
                 ? HttpStatus.UNPROCESSABLE_CONTENT
                 : HttpStatus.OK;
@@ -57,21 +58,12 @@ public class DocumentController {
 
     @GetMapping
     public List<DocumentResponse> list(@AuthenticationPrincipal Jwt jwt) {
-        return documentService.list(teamId(jwt)).stream().map(DocumentResponse::from).toList();
+        return documentService.list(JwtPrincipal.teamId(jwt)).stream().map(DocumentResponse::from).toList();
     }
 
     @GetMapping("/{id}")
     public DocumentResponse get(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
-        return DocumentResponse.from(documentService.get(teamId(jwt), id));
-    }
-
-    private static long teamId(Jwt jwt) {
-        Number teamId = jwt.getClaim("teamId");
-        return teamId.longValue();
-    }
-
-    private static long userId(Jwt jwt) {
-        return Long.parseLong(jwt.getSubject());
+        return DocumentResponse.from(documentService.get(JwtPrincipal.teamId(jwt), id));
     }
 
     record UploadRequest(

@@ -1,5 +1,6 @@
 package com.briefly.analysis;
 
+import com.briefly.auth.JwtPrincipal;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -32,21 +33,12 @@ public class AnalysisController {
     @PreAuthorize("hasAnyRole('OWNER', 'ADMIN', 'MEMBER')")
     public AnalysisService.AnalysisView create(@AuthenticationPrincipal Jwt jwt,
                                                @PathVariable Long documentId) {
-        return analysisService.analyze(teamId(jwt), userId(jwt), documentId);
+        return analysisService.analyze(JwtPrincipal.teamId(jwt), JwtPrincipal.userId(jwt), documentId);
     }
 
     @GetMapping
     public List<AnalysisService.AnalysisView> list(@AuthenticationPrincipal Jwt jwt,
                                                    @PathVariable Long documentId) {
-        return analysisService.list(teamId(jwt), documentId);
-    }
-
-    private static long teamId(Jwt jwt) {
-        Number teamId = jwt.getClaim("teamId");
-        return teamId.longValue();
-    }
-
-    private static long userId(Jwt jwt) {
-        return Long.parseLong(jwt.getSubject());
+        return analysisService.list(JwtPrincipal.teamId(jwt), documentId);
     }
 }
